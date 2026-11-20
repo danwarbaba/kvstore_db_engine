@@ -15,12 +15,11 @@ import java.util.Arrays;
 public class FileIO implements AutoCloseable {
     private final FileChannel fileChannel;
 
-    public FileIO(String path, OpenMode openMode)throws IOException{
+    public FileIO(Path filePath, OpenMode openMode)throws IOException{
         //validation
-        if(path == null) throw new NullPointerException("path can not be null");
+        if(filePath == null) throw new NullPointerException("path can not be null");
         if(openMode==null) throw new NullPointerException("openMode can not be null");
-        if(path.isEmpty()) throw new IllegalArgumentException("path is empty");
-        Path filePath=Path.of(path);
+        if(filePath.toString().isBlank()) throw new IllegalArgumentException("path is empty");
 
 
         //Creation
