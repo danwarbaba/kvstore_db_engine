@@ -5,4 +5,5 @@ public class StoreDefaults {
     public static final int MAX_RECORD_SIZE = 16 * 1024 * 1024; // 16 MB
     public static final int MAX_WRITE_SIZE = 32 * 1024 * 1024;//32mb
     public static final int MAX_READ_SIZE = 32 * 1024 * 1024;//32mb
+    public static final double FALSEPOSITIVEPROBABILITY=0.01;
 }

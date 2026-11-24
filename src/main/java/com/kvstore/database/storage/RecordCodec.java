@@ -2,12 +2,13 @@ package com.kvstore.database.storage;
 
 import com.kvstore.database.utility.StoreDefaults;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 public class RecordCodec {
-    public byte[] encoding(Record record) throws NullPointerException, IllegalArgumentException {
+    public byte[] encoding(Record record) throws IOException {
         if (record == null)
             throw new NullPointerException("Null record are not accepted");
 
@@ -40,7 +41,7 @@ public class RecordCodec {
         return buffer.array();
     }
 
-    public Record decoding(byte[] data)throws NullPointerException, IllegalArgumentException {
+    public Record decoding(byte[] data)throws IOException{
         if (data == null)
             throw new NullPointerException("Null record are not accepted");
 

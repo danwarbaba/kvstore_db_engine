@@ -6,8 +6,6 @@ import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 
 public class DataBlock {
-    private final int DATABLOCK_SIZE=123;
-
     private ByteArrayOutputStream data;
     private byte[] firstKey;
     private byte[] lastKey;

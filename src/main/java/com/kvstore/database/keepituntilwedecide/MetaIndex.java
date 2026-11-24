@@ -1,4 +1,6 @@
-package com.kvstore.database.storage;
+package com.kvstore.database.keepituntilwedecide;
+
+import com.kvstore.database.storage.BlockHandle;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -44,5 +46,15 @@ public final class MetaIndex {
         if(key.isBlank()){throw new IllegalArgumentException("key is blank");}
         return Optional.ofNullable(metaIndex.get(key));
 
+    }
+
+
+
+    //for special operation purpose
+    public Map<String, BlockHandle> getMetaIndex() {
+        return metaIndex;
+    }
+    public MetaIndexState getState() {
+        return state;
     }
 }
