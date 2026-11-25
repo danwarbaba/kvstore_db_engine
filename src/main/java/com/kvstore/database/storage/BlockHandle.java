@@ -24,10 +24,10 @@ public final class BlockHandle {
 
     @Override
     public boolean equals(Object obj) {
-        if(obj==null || !(obj instanceof BlockHandle)){
+        if(!(obj instanceof BlockHandle blockHandle)){
             return false;
         }
-        if (((BlockHandle)obj).offset == this.offset && ((BlockHandle)obj).size == this.size ) {
+        if (blockHandle.offset == this.offset && blockHandle.size == this.size ) {
             return true;
         }
         return false;

@@ -1,4 +1,4 @@
-package com.kvstore.database.keepituntilwedecide;
+package com.kvstore.database.storage;
 
 public enum MetaIndexState {
     BUILDING('B'), SEALED('S');

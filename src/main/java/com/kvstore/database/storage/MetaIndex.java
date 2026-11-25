@@ -1,13 +1,11 @@
-package com.kvstore.database.keepituntilwedecide;
-
-import com.kvstore.database.storage.BlockHandle;
+package com.kvstore.database.storage;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
 public final class MetaIndex {
-    private final Map<String, BlockHandle> metaIndex;
+    private final Map<String, byte[]> metaIndex;
     private MetaIndexState state;
 
     public MetaIndex() {
@@ -15,7 +13,7 @@ public final class MetaIndex {
         state=MetaIndexState.BUILDING;
     }
 
-    public void addEntry(String key, BlockHandle handle) {
+    public void addEntry(String key, byte[] handle) {
         if(state==MetaIndexState.SEALED) {
             throw new IllegalStateException("Already sealed!");
         }
@@ -29,7 +27,7 @@ public final class MetaIndex {
             throw new IllegalArgumentException("key already exists");
         }
 
-        metaIndex.put(key, handle);
+        metaIndex.put(key, handle.clone());
     }
 
     public void seal(){
@@ -39,20 +37,16 @@ public final class MetaIndex {
         state = MetaIndexState.SEALED;
     }
 
-    public Optional<BlockHandle> getEntry(String key){
+    public Optional<byte[]> getEntry(String key){
         if(key==null){
             throw new NullPointerException("key is null");
         }
         if(key.isBlank()){throw new IllegalArgumentException("key is blank");}
         return Optional.ofNullable(metaIndex.get(key));
-
     }
 
-
-
-    //for special operation purpose
-    public Map<String, BlockHandle> getMetaIndex() {
-        return metaIndex;
+    public Map<String, byte[]> getMetaIndex() {
+        return Map.copyOf(metaIndex);
     }
     public MetaIndexState getState() {
         return state;
