@@ -43,7 +43,7 @@ public class ScalableBloomFilter {
 
     private int calculateBitSize(){
         return (int)Math.ceil((-hashCount*expectedCapacity)
-                / (Math.log(1-Math.pow(StoreDefaults.FALSEPOSITIVEPROBABILITY,
+                / (Math.log(1-Math.pow(StoreDefaults.FALSE_POSITIVE_PROBABILITY,
                 1.0/hashCount))));
     }
 
