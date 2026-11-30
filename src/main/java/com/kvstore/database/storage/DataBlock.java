@@ -4,6 +4,8 @@ import com.kvstore.database.exception.IllegalRecordInsertionException;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DataBlock {
     private ByteArrayOutputStream data;
@@ -12,9 +14,12 @@ public class DataBlock {
     private int currentSize;
     private DataBlockState state;
 
+    private final Map<ByteArrayKey, RecordPosition> keyPosition;
+
     public DataBlock() {
         state = DataBlockState.OPEN;
         data = new ByteArrayOutputStream();
+        keyPosition = new HashMap<>();
     }
 
     public void addRecord(byte[] encodedRecord, byte[] key) {
@@ -30,6 +35,9 @@ public class DataBlock {
         {
             throw new IllegalArgumentException("unsupported arguments!");
         }
+
+        keyPosition.put(new ByteArrayKey(key), new RecordPosition(data.size(),  encodedRecord.length));
+
         data.writeBytes(encodedRecord);
 
         if(firstKey==null){
@@ -62,5 +70,12 @@ public class DataBlock {
     }
     public DataBlockState getState() {
         return state;
+    }
+
+    public RecordPosition getRecordPosition(byte[] key) {
+        if(key==null)throw new NullPointerException("key cannot be null!");
+        if(key.length ==0) throw new IllegalArgumentException("key length cannot be zero!");
+
+        return keyPosition.get(new ByteArrayKey(key));
     }
 }
