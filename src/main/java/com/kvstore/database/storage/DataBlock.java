@@ -31,7 +31,7 @@ public class DataBlock {
         if(encodedRecord==null || key==null){
             throw new NullPointerException("null values are not allowed!");
         }
-        if(key.length==0)
+        if(key.length==0 || encodedRecord.length==0)
         {
             throw new IllegalArgumentException("unsupported arguments!");
         }
