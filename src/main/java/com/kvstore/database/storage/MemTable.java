@@ -37,7 +37,7 @@ public class MemTable {
         if(state == MemTableState.IMMUTABLE){
             throw new IllegalStateException("MemTable is immutable");
         }
-        if(currentBlock.getState() !=DataBlockState.OPEN){
+        if(currentBlock.getState() !=DataBlockState.OPEN){//bug
             throw new IllegalStateException("MemTable is not yet sealed");
         }
         if(dataBlocks.size()+2>StoreDefaults.MAX_DATBLOCK_COUNT){

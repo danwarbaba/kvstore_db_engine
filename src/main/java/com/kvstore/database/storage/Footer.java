@@ -4,7 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Objects;
 
-public final class Footer {
+public final class Footer{
     private final long magicNumber;
     private final BlockHandle metaIndexBlockHandle;
     private final BlockHandle indexBlockHandle;

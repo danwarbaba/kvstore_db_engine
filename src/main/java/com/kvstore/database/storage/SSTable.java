@@ -14,7 +14,6 @@ public final class SSTable {
         //Validations
         if (sstId == null) {throw new IllegalArgumentException("ssId cannot be null");}
         if(sstId.isBlank()){throw new IllegalArgumentException("ssId cannot be empty");}
-
         if(path == null){throw new IllegalArgumentException("path cannot be null");}
 
         //Assigning variables
