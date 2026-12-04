@@ -19,10 +19,10 @@ public class MemTableSearcher {
         if(result==null){
             return null;
         }
-        return getFrombytes(result);
+        return getBytes(result);
     }
 
-    private byte[] getFrombytes(DataBlockSearchResult dataBlockSearchResult){
+    private byte[] getBytes(DataBlockSearchResult dataBlockSearchResult){
         if(dataBlockSearchResult==null)throw new NullPointerException("Field cannot be null!");
 
         DataBlock block=dataBlockSearchResult.getDataBlock();

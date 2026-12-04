@@ -26,4 +26,7 @@ public class ByteArrayKey {
     public int hashCode() {
         return Arrays.hashCode(key);
     }
+    public byte[] getKey() {
+        return key.clone();
+    }
 }

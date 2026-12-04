@@ -6,6 +6,7 @@ public final class MetaBlock {
     private final byte[] data;
     private final ScalableBloomFilter scalableBloomFilter;
 
+
     public MetaBlock(ScalableBloomFilter scalableBloomFilter) {
         if (scalableBloomFilter == null) {
             throw new IllegalArgumentException(

@@ -9,6 +9,7 @@ public final class IndexBlockSerializer {
 
     private final IndexBlockCodec codec;
 
+
     public IndexBlockSerializer() {
         this.codec = new IndexBlockCodec();
     }
@@ -23,15 +24,15 @@ public final class IndexBlockSerializer {
             throw new IllegalStateException("IndexBlock must be sealed before encoding");
         }
 
-        NavigableMap<byte[], BlockHandle> entries = indexBlock.getEntries();
+        NavigableMap<byte[], Map.Entry<Integer, BlockHandle>> entries = indexBlock.getEntries();
 
         int totalSize = Integer.BYTES;
 
         // First traversal: calculate the complete serialized size.
-        for (Map.Entry<byte[], BlockHandle> entry : entries.entrySet()) {
+        for (Map.Entry<byte[], Map.Entry<Integer, BlockHandle>> entry : entries.entrySet()) {
 
             int entrySize = Math.addExact(
-                    Long.BYTES * 2,
+                    Integer.BYTES + Long.BYTES * 2,
                     entry.getKey().length
             );
 
@@ -48,11 +49,12 @@ public final class IndexBlockSerializer {
         buffer.putInt(entries.size());
 
         // Second traversal: encode and write each entry.
-        for (Map.Entry<byte[], BlockHandle> entry : entries.entrySet()) {
+        for (Map.Entry<byte[], Map.Entry<Integer, BlockHandle>> entry : entries.entrySet()) {
 
             byte[] encodedEntry = codec.encodeEntry(
                     entry.getKey(),
-                    entry.getValue()
+                    entry.getValue().getKey(),
+                    entry.getValue().getValue()
             );
 
             buffer.putInt(encodedEntry.length);
@@ -82,15 +84,15 @@ public final class IndexBlockSerializer {
 
         IndexBlock indexBlock = new IndexBlock();
 
-        for (int i = 0; i < entryCount; i++) {
+        for (int i=0;i<entryCount;i++) {
 
-            if (buffer.remaining() < Integer.BYTES) {
+            if(buffer.remaining()<Integer.BYTES) {
                 throw new IllegalArgumentException("Missing entry length");
             }
 
-            int entryLength = buffer.getInt();
+            int entryLength=buffer.getInt();
 
-            if (entryLength < Long.BYTES * 2 + 1 ||
+            if (entryLength<Integer.BYTES+Long.BYTES * 2 + 1 ||
                     entryLength > buffer.remaining()) {
                 throw new IllegalArgumentException("Invalid entry length");
             }
@@ -103,6 +105,7 @@ public final class IndexBlockSerializer {
 
             indexBlock.add(
                     decodedEntry.key(),
+                    decodedEntry.dataBlockId(),
                     decodedEntry.handle()
             );
         }

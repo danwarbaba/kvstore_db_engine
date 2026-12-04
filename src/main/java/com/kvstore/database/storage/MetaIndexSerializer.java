@@ -129,7 +129,7 @@ public final class MetaIndexSerializer {
         return metaIndex;
     }
 
-    private BlockHandle decodeHandle(byte[] encodedHandle) {
+    public BlockHandle decodeHandle(byte[] encodedHandle) {
         if (encodedHandle == null || encodedHandle.length != Long.BYTES * 2) {
             throw new IllegalArgumentException("Invalid BlockHandle data");
         }

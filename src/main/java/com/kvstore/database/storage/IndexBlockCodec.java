@@ -7,23 +7,25 @@ public final class IndexBlockCodec {
 
     public byte[] encodeEntry(
             byte[] key,
+            int dataBlockId,
             BlockHandle handle) {
 
         if (key == null || handle == null) {
             throw new NullPointerException("Entry fields cannot be null");
         }
 
-        if (key.length == 0) {
-            throw new IllegalArgumentException("Key is empty");
+        if (key.length == 0 || dataBlockId < 0) {
+            throw new IllegalArgumentException("Invalid entry fields");
         }
 
         int totalSize = Math.addExact(
-                Long.BYTES * 2,
+                Integer.BYTES + Long.BYTES * 2,
                 key.length
         );
 
         ByteBuffer buffer = ByteBuffer.allocate(totalSize);
 
+        buffer.putInt(dataBlockId);
         buffer.putLong(handle.getOffset());
         buffer.putLong(handle.getSize());
         buffer.put(key);
@@ -39,27 +41,33 @@ public final class IndexBlockCodec {
 
         int totalLength = encoded.length;
 
-        if (totalLength < 17) {
+        if (totalLength < 21) {
             throw new IllegalArgumentException("Invalid entry size");
         }
 
         ByteBuffer buffer = ByteBuffer.wrap(encoded);
 
+        int dataBlockId = buffer.getInt();
         long offset = buffer.getLong();
         long size = buffer.getLong();
 
-        int keyLength = totalLength - Long.BYTES * 2;
+        if(dataBlockId < 0) {
+            throw new IllegalArgumentException("Invalid DataBlock ID");
+        }
+
+        int keyLength = totalLength - Integer.BYTES - Long.BYTES * 2;
 
         byte[] key = new byte[keyLength];
         buffer.get(key);
 
         BlockHandle handle = new BlockHandle(offset, size);
 
-        return new DecodedEntry(key, handle);
+        return new DecodedEntry(key, dataBlockId, handle);
     }
 
     public record DecodedEntry(
             byte[] key,
+            int dataBlockId,
             BlockHandle handle) {
     }
 }

@@ -1,5 +1,7 @@
 package com.kvstore.database.storage;
 
+import com.kvstore.database.utility.StoreDefaults;
+
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetDecoder;
@@ -59,8 +61,7 @@ public final class MetaIndexCodec {
         byte[] keyBytes = new byte[keyLength];
         buffer.get(keyBytes);
 
-        String key = decodeKey(keyBytes);
-
+        String key = StoreDefaults.decodeKey(keyBytes);
         if (key.isBlank()) {
             throw new IllegalArgumentException("Invalid key");
         }
@@ -69,29 +70,6 @@ public final class MetaIndexCodec {
 
         return new DecodedEntry(key, handle);
     }
-
-
-    private String decodeKey(byte[] keyBytes) {
-
-        if (keyBytes == null) {
-            throw new IllegalArgumentException("Key is null");
-        }
-        if(keyBytes.length == 0) {
-            throw new IllegalArgumentException("Key is empty");
-        }
-
-        CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder();
-
-        decoder.onMalformedInput(CodingErrorAction.REPORT);
-        decoder.onUnmappableCharacter(CodingErrorAction.REPORT);
-
-        try {
-            return decoder.decode(ByteBuffer.wrap(keyBytes)).toString();
-        } catch (CharacterCodingException e) {
-            throw new IllegalArgumentException("Invalid UTF-8 key", e);
-        }
-    }
-
     public record DecodedEntry(
             String key,
             BlockHandle handle) {

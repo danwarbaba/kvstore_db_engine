@@ -89,5 +89,9 @@ public class FileIO implements AutoCloseable {
         fileChannel.close();
     }
 
+    public long getSize() throws IOException {
+        return fileChannel.size();
+    }
+
 
 }
