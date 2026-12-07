@@ -6,12 +6,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class SSTableReader {
 
-    private final Path path;
+    private final List<Path> paths;
 
     //It should need to have the paths of the files, so we need to
     // design the manifest file, such that we can retrieve the nan=mes according to levels
@@ -20,15 +19,36 @@ public class SSTableReader {
     public SSTableReader(Path path) {
         if (path == null) throw new IllegalArgumentException("path cannot be null");
         if (!Files.isRegularFile(path)) throw new IllegalArgumentException("path is not a regular file");
-        this.path = path;
+        paths = new ArrayList<>();
+        paths.add(path);
     }
 
-    public Record searchSStable(byte[] key)throws IOException,NoSuchAlgorithmException {
+    public Record get(byte[] key) throws IOException, NoSuchAlgorithmException {
+        if(key == null) throw new NullPointerException("key cannot be null");
+        if(key.length==0) throw new IllegalArgumentException("key length cannot be 0");
+
+        Record record = null;
+
+        for(Path path : paths) {
+            Record r =  searchSStable(key, path);
+
+            if(record==null) record=r;
+            else{
+                if(r!=null && r.getSequenceNumber()>record.getSequenceNumber()){
+                    record=r;
+                }
+            }
+        }
+
+        return record;
+    }
+
+    private Record searchSStable(byte[] key, Path path)throws IOException,NoSuchAlgorithmException {
         if(key == null) throw new NullPointerException("key cannot be null");
         if(key.length==0) throw new IllegalArgumentException("key length cannot be 0");
 
         Record record=null;
-        try(FileIO io = new FileIO(path, OpenMode.READ);){
+        try(FileIO io = new FileIO(path, OpenMode.READ)){
 
             Footer footer  = getFooter(io);
 
@@ -188,6 +208,13 @@ public class SSTableReader {
         if(size> StoreDefaults.MAX_READ_SIZE) throw new IOException("Block exceeds maximum size");
         if(offset>fileSize||size>fileSize-offset) throw new IOException("Block exceeds file boundaries");
         if(offset+size>fileSize-40) throw new IOException("Block overlaps Footer");
+    }
+
+    public void addPath(Path path) throws IOException {
+        if(path==null) throw new NullPointerException("path cannot be null");
+        if(path.toString().isBlank()) throw new IllegalArgumentException("path name cannot be blank");
+
+        paths.add(path);
     }
 
 }

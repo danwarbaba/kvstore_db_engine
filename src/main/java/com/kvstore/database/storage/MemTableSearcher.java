@@ -1,18 +1,40 @@
 package com.kvstore.database.storage;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class MemTableSearcher {
-    private final MemTable memTable;
+    private final List<MemTable> tables;
+    private final RecordCodec codec;
 
     public MemTableSearcher(MemTable memTable) {
         if(memTable==null) throw new NullPointerException("memTable cannot be null");
 
-        this.memTable = memTable;
+        tables = new ArrayList<>();
+        tables.add(memTable);
+        codec =new RecordCodec();
     }
 
     public Record get(byte[] key) throws IOException {
+        Record record = null;
+        for(MemTable memTable : tables) {
+            Record r =getInfo(key, memTable);
+            if(record==null) record = r;
+            else{
+                if(r!=null && r.getSequenceNumber()>record.getSequenceNumber()){
+                    record=r;
+                }
+            }
+        }
+        return record;
+    }
+
+
+
+    private Record getInfo(byte[] key, MemTable memTable) throws IOException {
         if(key==null)throw new NullPointerException("Field cannot be null!");
         if(key.length == 0)throw new IllegalArgumentException("Field cannot be empty!");
 
@@ -39,11 +61,16 @@ public class MemTableSearcher {
         return getRecord(data);
     }
 
-    public Record getRecord(byte[] data) throws IOException {
+    private Record getRecord(byte[] data) throws IOException {
         if(data==null)throw new NullPointerException("Field cannot be null!");
         if(data.length == 0)throw new IllegalArgumentException("Field cannot be empty!");
 
-        RecordCodec codec = new RecordCodec();
         return codec.decoding(data);
+    }
+
+    public void addTable(MemTable table){
+        if(table==null) throw new NullPointerException("Field cannot be null!");
+
+        tables.add(table);
     }
 }
