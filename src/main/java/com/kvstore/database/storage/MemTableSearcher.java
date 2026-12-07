@@ -1,5 +1,6 @@
 package com.kvstore.database.storage;
 
+import java.io.IOException;
 import java.util.Arrays;
 
 public class MemTableSearcher {
@@ -11,7 +12,7 @@ public class MemTableSearcher {
         this.memTable = memTable;
     }
 
-    public byte[] get(byte[] key){
+    public Record get(byte[] key) throws IOException {
         if(key==null)throw new NullPointerException("Field cannot be null!");
         if(key.length == 0)throw new IllegalArgumentException("Field cannot be empty!");
 
@@ -22,12 +23,12 @@ public class MemTableSearcher {
         return getBytes(result);
     }
 
-    private byte[] getBytes(DataBlockSearchResult dataBlockSearchResult){
+    private Record getBytes(DataBlockSearchResult dataBlockSearchResult) throws IOException {
         if(dataBlockSearchResult==null)throw new NullPointerException("Field cannot be null!");
 
         DataBlock block=dataBlockSearchResult.getDataBlock();
         RecordPosition recordPosition=dataBlockSearchResult.getRecordPosition();
-        return Arrays.copyOfRange(block.getData(),
+        byte[] data = Arrays.copyOfRange(block.getData(),
                 Math.toIntExact(recordPosition.getOffset()),
                 Math.addExact(
                         Math.toIntExact(recordPosition.getOffset())
@@ -35,6 +36,14 @@ public class MemTableSearcher {
                                 Math.toIntExact(recordPosition.getLength())
                 )
         );
+        return getRecord(data);
+    }
 
+    public Record getRecord(byte[] data) throws IOException {
+        if(data==null)throw new NullPointerException("Field cannot be null!");
+        if(data.length == 0)throw new IllegalArgumentException("Field cannot be empty!");
+
+        RecordCodec codec = new RecordCodec();
+        return codec.decoding(data);
     }
 }
