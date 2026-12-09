@@ -1,33 +1,55 @@
 package com.kvstore.database.storage;
 
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
 public class ReadManager {
     private final MemTableSearcher memTableSearcher;
     private final SSTableReader sstableReader;
-    private final RecordCodec recordCodec;
+
     public ReadManager(MemTableSearcher memTableSearcher,
-                       SSTableReader sstableReader,
-                       RecordCodec recordCodec) {
+                       SSTableReader sstableReader
+    ) {
         if(memTableSearcher == null ||
-                sstableReader == null ||
-                recordCodec == null)
+                sstableReader == null
+        )
             throw new NullPointerException("Fields Cannot be null!");
 
 
         this.memTableSearcher = memTableSearcher;
         this.sstableReader = sstableReader;
-        this.recordCodec =recordCodec;
     }
 
-    public Record get(String key) {
-        if(key==null)throw new NullPointerException("Field cannot be null!");
-        if(key.isBlank())throw new IllegalArgumentException("Field cannot be blank!");
+    public Record get(byte[] key) throws IOException, NoSuchAlgorithmException {
+        Record record = null;
 
-        memTableSearcher.get(key.getBytes(StandardCharsets.UTF_8));
+        if(sendReqForMemables()){
+            record = memTableSearcher.get(key);
+            if(record != null) {
+                return record;
+            }
+        }
 
-        return null;
+        if(sendReqForPaths()){
+            record = sstableReader.get(key);
+            if(record != null) {
+                return record;
+            }
+        }
+
+        return record;
     }
 
+    private boolean sendReqForMemables(){
+        //request for the memtables, and memtables will be directly injected to the MemTableSearcher
+
+        return true;
+    }
+    private boolean sendReqForPaths(){
+        //request for the path[], and path[] will be directly injected to the SSTableReader
+        return true;
+    }
 
 }
