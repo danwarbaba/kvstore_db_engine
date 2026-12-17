@@ -10,8 +10,8 @@ import java.util.ListIterator;
 public class MemTable {
     private final List<DataBlock> dataBlocks;
     private MemTableState state;
-
     private DataBlock currentBlock;
+    private int noOfKeys;
 
     public MemTable() {
         this.dataBlocks = new ArrayList<>();
@@ -46,6 +46,7 @@ public class MemTable {
 
         seal();
         dataBlocks.add(currentBlock);
+        noOfKeys+=currentBlock.getNoOfKeys();
         currentBlock =addDataBlock(encodedRecord, key);
 
     }
@@ -83,6 +84,12 @@ public class MemTable {
         return size;
     }
 
+    public long dataBlockSize(){
+        long size=0;
+        if(currentBlock!=null) size=currentBlock.getCurrentSize();
+        return size;
+    }
+
     private void seal(){
         if(state == MemTableState.IMMUTABLE){
             throw new IllegalStateException("MemTable is immutable");
@@ -101,12 +108,13 @@ public class MemTable {
         if(currentBlock.getState() == DataBlockState.OPEN && !(currentBlock.getCurrentSize()<=0)){
             seal();
             dataBlocks.add(currentBlock);
+            noOfKeys+=currentBlock.getNoOfKeys();
         }
         currentBlock=null;
         state = MemTableState.IMMUTABLE;
     }
 
-    public DataBlockSearchResult checkDataBlock(byte[] key) {
+    public DataBlockSearchResult checkDataBlock(byte[] key) { // update it
         if (key==null) {
             throw new NullPointerException("key cannot null");
         }
@@ -140,4 +148,24 @@ public class MemTable {
         }
         return result;
     }
+
+    public boolean canAccommodate(int recordSize) {
+        if (state==MemTableState.IMMUTABLE) throw new IllegalStateException("MemTable is immutable");
+
+        if (recordSize<=0) throw new IllegalArgumentException("Size must be greater than zero");
+
+        if (hasSpace(recordSize)) return true;
+
+        return dataBlocks.size() + 2 <= StoreDefaults.MAX_DATBLOCK_COUNT;
+    }
+
+    public int getNoOfKeys(){
+        return noOfKeys;
+    }
+
+    public List<DataBlock> getDataBlocks(){
+        if(state!=MemTableState.IMMUTABLE) throw new IllegalStateException("MemTable is immutable");
+        return dataBlocks;
+    }
+
 }

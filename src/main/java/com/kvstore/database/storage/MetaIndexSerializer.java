@@ -142,7 +142,7 @@ public final class MetaIndexSerializer {
         );
     }
 
-    private byte[] encodeHandle(BlockHandle handle) {
+    public byte[] encodeHandle(BlockHandle handle) {
         ByteBuffer buffer = ByteBuffer.allocate(Long.BYTES * 2);
 
         buffer.putLong(handle.getOffset());

@@ -3,6 +3,7 @@ package com.kvstore.database.storage;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Map;
 
 public final class SSTable {
     private final String sstId;
@@ -56,6 +57,19 @@ public final class SSTable {
         return new BlockHandle(offset, data.length);
     }
 
+    public BlockHandle writeKeyPosition( Map<ByteArrayKey, RecordPosition> keyPositions) throws IOException {
+        if(keyPositions==null) throw new NullPointerException("keyPositions cannot be null");
+        KeyPositionSerializer serializer = new KeyPositionSerializer();
+
+        byte[] data = serializer.encode(keyPositions);
+        if(data.length == 0) {throw new IllegalArgumentException("keyPositions cannot be empty");}
+
+        long offset = fileIO.write(data);
+
+
+        return new BlockHandle(offset, data.length);
+    }
+
     public BlockHandle writeIndexBlock(IndexBlock indexBlock) throws IOException {
         if (indexBlock == null) {throw new NullPointerException("indexBlock cannot be null");}
         if(this.state != SSTableState.WRITING ||
@@ -80,8 +94,6 @@ public final class SSTable {
         }else{
             throw new IllegalStateException("SSTable cannot be opened for writing in its current state.");
         }
-        
-
     }
 
 
@@ -127,9 +139,6 @@ public final class SSTable {
             throw new IllegalStateException("state cannot be "+state.name()+"!");
         }
     }
-
-
-
     public boolean writeFooter(Footer footer) throws IOException {
         if(footer == null) {
             throw new IllegalArgumentException("footer cannot be null");
@@ -145,5 +154,6 @@ public final class SSTable {
         fileIO.write(data);
         return true;
     }
+
 
 }

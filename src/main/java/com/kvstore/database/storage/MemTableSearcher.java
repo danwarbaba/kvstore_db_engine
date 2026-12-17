@@ -7,23 +7,19 @@ import java.util.Arrays;
 import java.util.List;
 
 public class MemTableSearcher {
-    private MemTable activeMemTable;
+//    private MemTable activeMemTable;
     private final List<MemTable> tables;
     private final RecordCodec codec;
 
-    public MemTableSearcher(MemTable activeMemTable, List<MemTable> tables) {
-        if(activeMemTable==null) throw new NullPointerException("memTable cannot be null");
+    public MemTableSearcher(List<MemTable> tables) {
 
         this.tables = tables;
-        this.activeMemTable = activeMemTable;
         codec =new RecordCodec();
     }
 
+    //we need to chnage this method as well
     public Record get(byte[] key) throws IOException {
         Record record = null;
-        record = getInfo(key, activeMemTable);
-        if(record!=null) return record;
-
         for(MemTable memTable : tables) {
             Record r =getInfo(key, memTable);
             if(record==null) record = r;
@@ -70,10 +66,5 @@ public class MemTableSearcher {
         if(data.length == 0)throw new IllegalArgumentException("Field cannot be empty!");
 
         return codec.decoding(data);
-    }
-
-    public void setActiveTable(MemTable activeMemTable){
-        if(activeMemTable==null) throw new NullPointerException("memTable cannot be null");
-        this.activeMemTable = activeMemTable;
     }
 }

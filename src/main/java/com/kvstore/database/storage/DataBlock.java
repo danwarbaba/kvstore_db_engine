@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DataBlock {
-    private ByteArrayOutputStream data;
+    private final ByteArrayOutputStream data;
     private byte[] firstKey;
     private byte[] lastKey;
     private int currentSize;
@@ -77,5 +77,13 @@ public class DataBlock {
         if(key.length ==0) throw new IllegalArgumentException("key length cannot be zero!");
 
         return keyPosition.get(new ByteArrayKey(key));
+    }
+
+    public int getNoOfKeys(){
+        return keyPosition.size();
+    }
+
+    public Map<ByteArrayKey, RecordPosition>  getKeyPosition() {
+        return keyPosition;
     }
 }
